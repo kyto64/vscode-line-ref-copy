@@ -12,55 +12,104 @@ permissions:
   contents: read
 
 jobs:
+  changes:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      code: ${{ steps.diff.outputs.code }}
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Detect non-Markdown changes
+        id: diff
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          set -euo pipefail
+          if [ "${EVENT_NAME}" = "schedule" ] || [ "${EVENT_NAME}" = "workflow_dispatch" ]; then
+            echo "code=true" >> "${GITHUB_OUTPUT}"
+            exit 0
+          fi
+          if [ -z "${BASE_SHA}" ] || [ "${BASE_SHA}" = "0000000000000000000000000000000000000000" ] || ! git cat-file -e "${BASE_SHA}^{commit}" 2>/dev/null || ! git cat-file -e "${HEAD_SHA}^{commit}" 2>/dev/null; then
+            echo "code=true" >> "${GITHUB_OUTPUT}"
+            exit 0
+          fi
+          files="$(git diff --name-only --no-renames "${BASE_SHA}" "${HEAD_SHA}")"
+          if [ -z "${files}" ]; then
+            echo "code=true" >> "${GITHUB_OUTPUT}"
+            exit 0
+          fi
+          if printf '%s\n' "${files}" | grep -qvE '\.md$'; then
+            echo "code=true" >> "${GITHUB_OUTPUT}"
+          else
+            echo "code=false" >> "${GITHUB_OUTPUT}"
+          fi
   build:
+    needs: changes
     runs-on: ubuntu-latest
     permissions:
       contents: read
     steps:
       - name: Checkout
+        if: needs.changes.outputs.code == 'true'
         uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
 
       - name: Setup Node.js 24.22.3
+        if: needs.changes.outputs.code == 'true'
         uses: actions/setup-node@v7.1.0
         with:
           node-version: "24.22.3"
           cache: npm
 
       - name: Install dependencies
+        if: needs.changes.outputs.code == 'true'
         run: npm ci
 
       - name: Compile
+        if: needs.changes.outputs.code == 'true'
         run: npm run compile
 
       - name: Lint
+        if: needs.changes.outputs.code == 'true'
         run: npm run lint
 
       - name: Test
+        if: needs.changes.outputs.code == 'true'
         run: xvfb-run -a npm test
 
   comment-check:
     name: comment-check
+    needs: changes
     runs-on: ubuntu-latest
     permissions:
       contents: read
     steps:
       - name: Checkout
+        if: needs.changes.outputs.code == 'true'
         uses: actions/checkout@v7.0.1
         with:
           fetch-depth: 0
           persist-credentials: false
 
       - name: Setup Node.js 24.22.3
+        if: needs.changes.outputs.code == 'true'
         uses: actions/setup-node@v7.1.0
         with:
           node-version: "24.22.3"
 
       - name: Install comment-check
+        if: needs.changes.outputs.code == 'true'
         run: npm ci --prefix .github/comment-check --ignore-scripts
 
       - name: Install shfmt
+        if: needs.changes.outputs.code == 'true'
         env:
           SHFMT_VERSION: v3.14.1
           SHFMT_SHA256: 76e77641faa025814b77f153b29796b8e6fa2fca03e0c76a691608b86c7ea7bf
@@ -73,15 +122,17 @@ jobs:
           echo "COMMENT_CHECK_SHFMT=$bin" >> "$GITHUB_ENV"
 
       - name: Test comment-check
+        if: needs.changes.outputs.code == 'true'
         run: npm test --prefix .github/comment-check
 
       - name: Check added or changed comments
-        if: github.event_name == 'pull_request'
+        if: github.event_name == 'pull_request' && needs.changes.outputs.code == 'true'
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: node .github/comment-check/src/cli.mjs --base "$BASE_SHA" --head HEAD
 
   verify-lockfile:
+    needs: changes
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -89,12 +140,15 @@ jobs:
       GH_TOKEN: ${{ github.token }}
     steps:
       - name: Checkout
+        if: needs.changes.outputs.code == 'true'
         uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
 
       - name: Install gh-actions-lock
+        if: needs.changes.outputs.code == 'true'
         run: gh extension install github/gh-actions-lock --pin v0.4.0
 
       - name: Verify workflow lockfile
+        if: needs.changes.outputs.code == 'true'
         run: gh actions-lock --verify
