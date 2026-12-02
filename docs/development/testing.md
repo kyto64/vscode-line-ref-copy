@@ -33,6 +33,8 @@ Tests assert the full clipboard string, including `File:` headers, zero-padded l
 
 `check-rulesync` (`.github/workflows/check_rulesync.yaml`) verifies that the rulesync outputs are up to date.
 
+For Markdown-only changes (for example knowledge write-back PRs that touch only `CLAUDE.md` / `AGENTS.md`), the `changes` job in `ci.yml` reports `code=false` and every heavy step in `build`, `comment-check`, and `verify-lockfile` is skipped, while the jobs themselves still run and report success so the required checks stay green. When the diff cannot be determined, the steps run as usual. `check-rulesync` is not gated: it validates exactly those generated files, so it must run on write-back PRs. The Scorecard workflow does not start for Markdown-only pushes (`paths-ignore`).
+
 Run the comment check locally:
 
 ```bash
