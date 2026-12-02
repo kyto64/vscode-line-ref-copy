@@ -54,3 +54,4 @@ First preview release of **Line Ref Copy** (fork of [yassh/vscode-copy-with-line
 
 ### 0.0.1
 - Initial release
+
