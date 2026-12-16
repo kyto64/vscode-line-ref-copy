@@ -15,6 +15,8 @@ Public policy: [SECURITY.md](../../SECURITY.md) (English). Reports use [GitHub p
 
 `@types/vscode` is **ignored** for major/minor Dependabot bumps so it stays aligned with `engines.vscode` in `package.json` (manual coordinated bumps).
 
+The `npm` entry covers the repository root only. Dependencies under `.github/comment-check` are **updated manually**: their Dependabot entry was removed on 2026-12-16 after the weekly updater persistently failed with `dependency_file_not_supported`.
+
 ## GitHub Actions hardening
 
 All workflows under `.github/workflows/`:
