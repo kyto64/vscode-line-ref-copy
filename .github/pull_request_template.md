@@ -1,6 +1,7 @@
 <!-- Claude Code が書く場合は、先頭を「Claude Code:」で始める -->
 
-Fixes #
+<!-- issue が完了するなら Fixes、作業が残るなら Refs にする -->
+Fixes / Refs #
 
 ## 実装報告
 - 対象リポジトリ／PR：
