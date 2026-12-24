@@ -30,42 +30,36 @@ CI required checks: `build` and `comment-check` (`.github/workflows/ci.yml`), an
 - Runtime: VS Code Extension API (`vscode` module)
 - Language: TypeScript (compile to `out/`)
 - Clipboard: `vscode.env.clipboard.writeText` (no native `copy-paste` module at runtime)
-- Quality: Oxlint + TypeScript 7; CI in `.github/workflows/ci.yml` (compile, lint, `xvfb-run` tests); supply-chain: SHA-pinned Actions, Dependabot, OpenSSF Scorecard (see `docs/operations/security.md`)
+- Quality: Oxlint + TypeScript 7; CI in `.github/workflows/ci.yml` (compile, lint, `xvfb-run` tests); supply-chain: Actions pinned by `.github/workflows/actions.lock`, Dependabot, OpenSSF Scorecard
 - Issue tracking: GitHub Issues + `gh`
 - AI settings: rulesync (`.rulesync/` → `npm run rules:generate`)
 
 ## Documentation (SSOT)
 
-Markdown under `docs/` is the Single Source of Truth for specifications. When docs and code disagree, code wins unless you explicitly update docs in the same PR.
-
-- [docs/_inventory.md](./docs/_inventory.md) — inventory and SSOT boundaries
-- [docs/product/index.md](./docs/product/index.md) — product
-- [docs/architecture/index.md](./docs/architecture/index.md) — architecture
-- [docs/operations/index.md](./docs/operations/index.md) — operations
-- [docs/development/index.md](./docs/development/index.md) — development
+[docs/spec.md](./docs/spec.md) is the only specification: promised behavior, release agreements, and the reasons behind decisions. Read the code, tests, and workflows for everything else, and do not copy them into docs. When the spec and the code disagree, the code wins until the spec is corrected; update the spec in the same PR as the behavior it describes.
 
 User-facing install/usage summary remains in [README.md](./README.md).
 
 ## Development workflow
 
-Ticket-driven development using GitHub Issues. Setup: [docs/development/ticket-driven-setup.md](./docs/development/ticket-driven-setup.md).
+Ticket-driven development using GitHub Issues.
 
 Skills live under `.rulesync/skills/` (SSOT). This repo’s `rulesync.jsonc` generates **Devin-facing outputs** (`agentsmd` rules + `agentsskills` skills) and **Claude Code outputs** (`claudecode` rules + skills → `CLAUDE.md`, `.claude/skills/`); Cursor/Codex outputs are not generated here (differs from [aidd-template-lean](https://github.com/kyto64/aidd-template-lean)).
 
 - `@skills:start-ticket <issue-number>` — start issue, plan, implement, open PR
 - `@skills:address-pr-feedback <pr-number>` — address review feedback
 - `@skills:close-ticket <issue-number>` — post-merge docs update
-- `@skills:spec-lookup` — answer from `docs/` (code when needed)
+- `@skills:spec-lookup` — answer from `docs/spec.md` (code when needed)
 
 ### Devin
 
 - Project rules: `.rulesync/rules/` (all `root: true`) → `npm run rules:generate` → single root `AGENTS.md`
 - Skills: `.rulesync/skills/` → `npm run rules:generate` → `.agents/skills/*/SKILL.md`
-- Environment: `.devin/blueprint.yaml` (Node 24, xvfb + VS Code test libraries, `npm ci`, lint/build/test knowledge)
+- Environment: `.devin/blueprint.yaml` (Node 24, xvfb + VS Code test libraries, `npm ci`, lint/build/test knowledge); after merging a change to it, run **Sync** by hand in the Devin UI
 
 ## AI settings changes
 
-Edit `.rulesync/` only, then `npm run rules:generate`. Commit `.rulesync/`, `rulesync.jsonc`, **`AGENTS.md`**, **`.agents/skills/`**, **`CLAUDE.md`**, and **`.claude/`** (see `docs/development/rulesync.md`). Keep `AGENTS.md` under 16 KiB.
+Edit `.rulesync/` only, then `npm run rules:generate`. Commit `.rulesync/`, `rulesync.jsonc`, **`AGENTS.md`**, **`.agents/skills/`**, **`CLAUDE.md`**, and **`.claude/`**. Keep `AGENTS.md` under 16 KiB.
 
 ## Language
 
@@ -73,19 +67,17 @@ Edit `.rulesync/` only, then `npm run rules:generate`. Commit `.rulesync/`, `rul
 - GitHub Issues and PRs: Japanese
 - Code comments: do not add them by default (see the development quality policy below and `.claude/rules/code-quality.md`); when an allowed exception comment is needed, write it in English
 
-See [docs/development/language-policy.md](./docs/development/language-policy.md).
-
 # Coding conventions
 
 ## General
 
 - Prefer small, focused changes tied to a single GitHub Issue.
 - Match existing patterns in the repository before introducing new ones.
-- Document non-obvious behavior in `docs/` when it affects how others work.
+- Document non-obvious behavior in `docs/spec.md` when it affects how others work.
 
 ## Language
 
-- `README.md` and `docs/`: English (see [docs/development/language-policy.md](./docs/development/language-policy.md)).
+- `README.md` and `docs/`: English.
 - GitHub Issues and PR titles/bodies: Japanese.
 - Identifiers: English.
 - Code comments: do not add them by default (see `.claude/rules/code-quality.md`); when an allowed exception comment is needed (license notice, public API doc, `INVARIANT:` / `SECURITY:` / `EXTERNAL:` constraint, tool directive), write it in English.
@@ -305,7 +297,6 @@ grilling の Q&A を残した issue コメントの URL も、PR 本文に書く
 
 # Ticket-driven workflow
 
-- Setup: [docs/development/ticket-driven-setup.md](./docs/development/ticket-driven-setup.md)
 - Skills SSOT: `.rulesync/skills/` (`@skills:start-ticket`, `@skills:address-pr-feedback`, `@skills:close-ticket`, `@skills:spec-lookup`)
 - This repo generates Devin-facing outputs (`rulesync.jsonc`): rules → root `AGENTS.md`, skills → `.agents/skills/`; and Claude Code outputs: rules → `CLAUDE.md`, skills → `.claude/skills/`; nothing is exported to `.cursor/` or `.codex/` here
 - Invoke with issue or PR number: `@skills:start-ticket 42`, `@skills:close-ticket 42`

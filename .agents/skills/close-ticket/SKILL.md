@@ -18,8 +18,7 @@ Issue number: **$ARGUMENTS**
 
 ## Step 2: Docs
 
-1. Update `docs/` if the issue required documentation changes not yet done.
-2. Update `docs/_inventory.md` when SSOT boundaries change.
+Update `docs/spec.md` if the issue changed promised behavior, an agreement, or a decision and the PR did not.
 
 ## Step 3: Issue comment
 

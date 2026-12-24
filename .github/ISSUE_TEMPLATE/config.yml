@@ -1,5 +1,5 @@
 blank_issues_enabled: false
 contact_links:
-  - name: 開発ドキュメント (English)
-    url: https://github.com/kyto64/vscode-line-ref-copy/tree/master/docs
-    about: 仕様の SSOT は docs/ を参照してください
+  - name: 仕様 (English)
+    url: https://github.com/kyto64/vscode-line-ref-copy/blob/master/docs/spec.md
+    about: 約束している動作、対応しないこと、決定の理由はここを参照してください

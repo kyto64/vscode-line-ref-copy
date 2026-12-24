@@ -23,6 +23,7 @@ Change this file in the same PR as the behavior or agreement it describes.
 | `lineRefCopy.withFileName` | File name only |
 
 When present, the header is the first line: `File: <path>`.
+Untitled documents have no path, so every header variant uses the name VS Code gives them, such as `Untitled-1`.
 
 ### Lines
 
