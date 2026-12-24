@@ -1,7 +1,7 @@
 ---
 name: spec-lookup
 description: |
-  Answer questions from repository docs (docs/ first, code when needed).
+  Answer questions from repository docs (docs/spec.md first, code when needed).
 allowed-tools:
   - Read
   - Grep
@@ -13,10 +13,8 @@ Answer the user's question using repository specifications.
 
 ## Search order
 
-1. `docs/_inventory.md` — find the right doc area
-2. Area `index.md` under `docs/product/`, `docs/architecture/`, `docs/operations/`, `docs/development/`
-3. Specific markdown files referenced from indexes
-4. Source code only when docs are missing or explicitly marked as stale
+1. `docs/spec.md` — promised behavior, release agreements, decisions
+2. Code, tests, `package.json`, and `.github/workflows/` for anything the spec does not cover
 
 ## Response rules
 

@@ -12,11 +12,11 @@ globs:
 
 - Prefer small, focused changes tied to a single GitHub Issue.
 - Match existing patterns in the repository before introducing new ones.
-- Document non-obvious behavior in `docs/` when it affects how others work.
+- Document non-obvious behavior in `docs/spec.md` when it affects how others work.
 
 ## Language
 
-- `README.md` and `docs/`: English (see [docs/development/language-policy.md](./docs/development/language-policy.md)).
+- `README.md` and `docs/`: English.
 - GitHub Issues and PR titles/bodies: Japanese.
 - Identifiers: English.
 - Code comments: do not add them by default (see `.claude/rules/code-quality.md`); when an allowed exception comment is needed (license notice, public API doc, `INVARIANT:` / `SECURITY:` / `EXTERNAL:` constraint, tool directive), write it in English.
