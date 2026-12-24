@@ -79,7 +79,6 @@
     "@types/vscode": "~1.74.0",
     "@vscode/test-electron": "^4.0.0",
     "@vscode/vsce": "4.1.1",
-    "js-yaml": "5.6.1",
     "mocha": "^12.0.3",
     "oxlint": "^1.98.0",
     "typescript": "^7.1.2"
@@ -88,7 +87,7 @@
     "compile": "tsc -p ./",
     "lint": "oxlint",
     "lint:fix": "oxlint --fix",
-    "rules:generate": "npx --yes rulesync@33.0.0 generate && node .rulesync/apply-devin-frontmatter.mjs",
+    "rules:generate": "npx --yes rulesync@33.0.0 generate",
     "test": "npm run compile && node ./out/test/runTest.js",
     "vscode:prepublish": "npm run compile",
     "vsce:ls": "vsce ls",

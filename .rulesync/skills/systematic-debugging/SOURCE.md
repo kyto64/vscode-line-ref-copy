@@ -53,6 +53,6 @@
 ## このリポジトリ（kyto64/vscode-line-ref-copy）での配置
 
 - 正は `.rulesync/skills/systematic-debugging/` と `.rulesync/skills/test-driven-development/`。上の表のファイルは upstream とバイト単位で同じ。各フォルダに `LICENSE`（upstream の LICENSE と同一）とこの `SOURCE.md` を置く。
-- `.claude/skills/` と `.agents/skills/` は `npm run rules:generate`（rulesync 33.0.0）の生成物。rulesync が SKILL.md の frontmatter（`description` の折り返し）を書き直すので、生成物の SKILL.md は upstream と同一バイトではない。本文と補助ファイルは変わらない。生成物は手で直さない。
+- `.claude/skills/` は `npm run rules:generate`（rulesync 33.0.0）の生成物。rulesync が SKILL.md の frontmatter（`description` の折り返し）を書き直すので、生成物の SKILL.md は upstream と同一バイトではない。本文と補助ファイルは変わらない。生成物は手で直さない。
 - `find-polluter.sh` は実行ビット付き（git の mode 100755）で置く。
 - コメント検査は `.rulesync/skills/**`・`.claude/skills/**`・`.agents/skills/**` を既定で除外する（upstream の原文を改変しないため）。

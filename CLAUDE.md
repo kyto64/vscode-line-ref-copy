@@ -1,6 +1,6 @@
 <!--
   SSOT: Edit .rulesync/ and run `npm run rules:generate`.
-  Generated: AGENTS.md and .agents/skills/ (Devin); CLAUDE.md and .claude/ (Claude Code). See rulesync.jsonc targets.
+  Generated: AGENTS.md (other agents, such as Codex); CLAUDE.md and .claude/ (Claude Code). See rulesync.jsonc targets.
 -->
 # Project overview
 
@@ -39,9 +39,7 @@ Every CI job must pass before a merge. The `protect-master` ruleset decides whic
 
 ## AI settings
 
-Edit `.rulesync/` only, run `npm run rules:generate`, and commit the generated `AGENTS.md`, `CLAUDE.md`, `.agents/`, and `.claude/` with it. Keep `AGENTS.md` under 16 KiB.
-
-After merging a change to `.devin/blueprint.yaml`, run **Sync** by hand in the Devin UI.
+Edit `.rulesync/` only, run `npm run rules:generate`, and commit the generated `AGENTS.md`, `CLAUDE.md`, and `.claude/` with it. Keep `AGENTS.md` under 16 KiB.
 
 # 開発品質ポリシー（Claude Code Cloud 共通）
 
@@ -105,7 +103,7 @@ Reuse the worktree if the branch already has one. After the merge, run `git work
 
 # Branches, commits, and pull requests
 
-- Branch: `<type>/<short-description>`, for example `fix/changes-detect-sigpipe`. Names a tool assigns, such as `claude/...` or `devin/...`, are fine.
+- Branch: `<type>/<short-description>`, for example `fix/changes-detect-sigpipe`. Names a tool assigns, such as `claude/...`, are fine.
 - Commit and PR title: Conventional Commits with the issue number, for example `fix(#46): 行全体選択で次の行をコピーしない`. Types: `feat`, `fix`, `refactor`, `test`, `docs`, `style`, `chore`, `ci`.
 - Stage files by name; do not use `git add -A`.
 - PR base: `master`. Fill in [`.github/pull_request_template.md`](./.github/pull_request_template.md).

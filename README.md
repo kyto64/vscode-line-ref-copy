@@ -36,7 +36,7 @@ Run from the **Command Palette** (all variants). **With Relative Path** is also 
 
 ## Development
 
-Promised behavior, release agreements, and decisions are in [`docs/spec.md`](./docs/spec.md). AI settings live in [`.rulesync/`](./.rulesync/); after editing them, run `npm run rules:generate` and commit the generated `AGENTS.md`, `CLAUDE.md`, `.agents/`, and `.claude/`.
+Promised behavior, release agreements, and decisions are in [`docs/spec.md`](./docs/spec.md). AI settings live in [`.rulesync/`](./.rulesync/); after editing them, run `npm run rules:generate` and commit the generated `AGENTS.md`, `CLAUDE.md`, and `.claude/`.
 
 ```bash
 npm ci

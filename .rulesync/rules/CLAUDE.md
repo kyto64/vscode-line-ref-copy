@@ -7,7 +7,7 @@ globs:
 ---
 <!--
   SSOT: Edit .rulesync/ and run `npm run rules:generate`.
-  Generated: AGENTS.md and .agents/skills/ (Devin); CLAUDE.md and .claude/ (Claude Code). See rulesync.jsonc targets.
+  Generated: AGENTS.md (other agents, such as Codex); CLAUDE.md and .claude/ (Claude Code). See rulesync.jsonc targets.
 -->
 # Project overview
 
@@ -46,6 +46,4 @@ Every CI job must pass before a merge. The `protect-master` ruleset decides whic
 
 ## AI settings
 
-Edit `.rulesync/` only, run `npm run rules:generate`, and commit the generated `AGENTS.md`, `CLAUDE.md`, `.agents/`, and `.claude/` with it. Keep `AGENTS.md` under 16 KiB.
-
-After merging a change to `.devin/blueprint.yaml`, run **Sync** by hand in the Devin UI.
+Edit `.rulesync/` only, run `npm run rules:generate`, and commit the generated `AGENTS.md`, `CLAUDE.md`, and `.claude/` with it. Keep `AGENTS.md` under 16 KiB.
