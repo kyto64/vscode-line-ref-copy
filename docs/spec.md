@@ -105,3 +105,4 @@ If Trusted Publishing is unavailable, kyto uploads a VSIX built with `npm run vs
 - **`.rulesync/` is the source; the generated files are committed.** Never edit the generated files by hand. Edit `.rulesync/` and run `npm run rules:generate`.
 - **The rulesync version is pinned exactly.** It released six major versions within five days in October 2026. Bump it deliberately and regenerate in the same PR.
 - **`AGENTS.md` stays under 16 KiB** and self-contained.
+- **The `grilling` skill is copied from [mattpocock/skills](https://github.com/mattpocock/skills)** at commit `5863806dd4e15c63174bee4e7515a4256792ecfa` (`skills/productivity/grilling/`). The other skills record their source in their own `SOURCE.md`.
