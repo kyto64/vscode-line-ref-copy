@@ -7,8 +7,6 @@ AGENTS.md
 CLAUDE.md
 .claude/**
 .codex/**
-.agents/**
-.devin/**
 out/test/**
 test/**
 src/**

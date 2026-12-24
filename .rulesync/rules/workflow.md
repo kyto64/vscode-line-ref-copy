@@ -22,7 +22,7 @@ Reuse the worktree if the branch already has one. After the merge, run `git work
 
 # Branches, commits, and pull requests
 
-- Branch: `<type>/<short-description>`, for example `fix/changes-detect-sigpipe`. Names a tool assigns, such as `claude/...` or `devin/...`, are fine.
+- Branch: `<type>/<short-description>`, for example `fix/changes-detect-sigpipe`. Names a tool assigns, such as `claude/...`, are fine.
 - Commit and PR title: Conventional Commits with the issue number, for example `fix(#46): 行全体選択で次の行をコピーしない`. Types: `feat`, `fix`, `refactor`, `test`, `docs`, `style`, `chore`, `ci`.
 - Stage files by name; do not use `git add -A`.
 - PR base: `master`. Fill in [`.github/pull_request_template.md`](./.github/pull_request_template.md).
