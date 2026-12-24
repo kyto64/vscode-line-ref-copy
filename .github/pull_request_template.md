@@ -1,17 +1,16 @@
-## Summary
-
-<!-- 1–3 sentences. Include Fixes #<issue> -->
+<!-- Claude Code が書く場合は、先頭を「Claude Code:」で始める -->
 
 Fixes #
 
-## Changes
+## 実装報告
+- 対象リポジトリ／PR：
+- 問題と根本原因：
+- 原因検証の根拠：
+- 修正した設計・実装：
+- 影響範囲と互換性：
+- 追加・更新テスト：
+- テスト・静的解析・コメント検査結果：
+- コメント例外（なければ「なし」）：
+- 未解決事項・制約（なければ「なし」）：
 
-<!-- Bullet list with file paths -->
-
-## Verification
-
-<!-- Commands run and results. If no lint/test yet, state why -->
-
-## Notes
-
-<!-- Breaking changes, follow-ups -->
+grilling の Q&A（issue コメントの URL）：

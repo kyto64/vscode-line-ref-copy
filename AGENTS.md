@@ -4,15 +4,17 @@ As this project's AI coding tool, you must follow the additional conventions bel
 
 <!--
   SSOT: Edit .rulesync/ and run `npm run rules:generate`.
-  Generated: AGENTS.md and .agents/skills/ (Devin); CLAUDE.md and .claude/skills/ (Claude Code). See rulesync.jsonc targets.
+  Generated: AGENTS.md and .agents/skills/ (Devin); CLAUDE.md and .claude/ (Claude Code). See rulesync.jsonc targets.
 -->
 # Project overview
 
-**Line Ref Copy** (`line-ref-copy`) — VS Code extension that copies the current selection to the clipboard with line numbers (and optional file path). Fork maintained at [kyto64/vscode-line-ref-copy](https://github.com/kyto64/vscode-line-ref-copy); upstream by [yassh](https://github.com/yassh/vscode-copy-with-line-numbers).
+**Line Ref Copy** (`line-ref-copy`) is a VS Code extension that copies the selected lines to the clipboard with line numbers and an optional file path.
+
+[docs/spec.md](./docs/spec.md) is the only specification: promised behavior, release agreements, and the reasons behind decisions. Read the code, tests, and workflows for everything else, and do not copy them into docs. When the spec and the code disagree, the code wins until the spec is corrected; update the spec in the same PR as the behavior it describes.
 
 ## Setup and quality gates
 
-Node.js 24 (matches CI). Devin environment: `.devin/blueprint.yaml`.
+Use Node.js 24.
 
 ```bash
 npm ci
@@ -20,234 +22,30 @@ npm run lint
 npm run compile
 xvfb-run -a npm test   # Linux headless; elsewhere `npm test`
 npm run rules:generate # after .rulesync/ edits; must leave no diff
-node .github/comment-check/src/cli.mjs --base origin/master # after npm ci --prefix .github/comment-check
+npm ci --prefix .github/comment-check --ignore-scripts
+node .github/comment-check/src/cli.mjs --base origin/master
 ```
 
-CI required checks: `build` and `comment-check` (`.github/workflows/ci.yml`), and `check-rulesync` (`.github/workflows/check_rulesync.yaml`).
+Every CI job must pass before a merge. The `protect-master` ruleset decides which ones GitHub enforces.
 
-## Tech stack
+## Code
 
-- Runtime: VS Code Extension API (`vscode` module)
-- Language: TypeScript (compile to `out/`)
-- Clipboard: `vscode.env.clipboard.writeText` (no native `copy-paste` module at runtime)
-- Quality: Oxlint + TypeScript 7; CI in `.github/workflows/ci.yml` (compile, lint, `xvfb-run` tests); supply-chain: Actions pinned by `.github/workflows/actions.lock`, Dependabot, OpenSSF Scorecard
-- Issue tracking: GitHub Issues + `gh`
-- AI settings: rulesync (`.rulesync/` → `npm run rules:generate`)
-
-## Documentation (SSOT)
-
-[docs/spec.md](./docs/spec.md) is the only specification: promised behavior, release agreements, and the reasons behind decisions. Read the code, tests, and workflows for everything else, and do not copy them into docs. When the spec and the code disagree, the code wins until the spec is corrected; update the spec in the same PR as the behavior it describes.
-
-User-facing install/usage summary remains in [README.md](./README.md).
-
-## Development workflow
-
-Ticket-driven development using GitHub Issues.
-
-Skills live under `.rulesync/skills/` (SSOT). This repo’s `rulesync.jsonc` generates **Devin-facing outputs** (`agentsmd` rules + `agentsskills` skills) and **Claude Code outputs** (`claudecode` rules + skills → `CLAUDE.md`, `.claude/skills/`); Cursor/Codex outputs are not generated here (differs from [aidd-template-lean](https://github.com/kyto64/aidd-template-lean)).
-
-- `@skills:start-ticket <issue-number>` — start issue, plan, implement, open PR
-- `@skills:address-pr-feedback <pr-number>` — address review feedback
-- `@skills:close-ticket <issue-number>` — post-merge docs update
-- `@skills:spec-lookup` — answer from `docs/spec.md` (code when needed)
-
-### Devin
-
-- Project rules: `.rulesync/rules/` (all `root: true`) → `npm run rules:generate` → single root `AGENTS.md`
-- Skills: `.rulesync/skills/` → `npm run rules:generate` → `.agents/skills/*/SKILL.md`
-- Environment: `.devin/blueprint.yaml` (Node 24, xvfb + VS Code test libraries, `npm ci`, lint/build/test knowledge); after merging a change to it, run **Sync** by hand in the Devin UI
-
-## AI settings changes
-
-Edit `.rulesync/` only, then `npm run rules:generate`. Commit `.rulesync/`, `rulesync.jsonc`, **`AGENTS.md`**, **`.agents/skills/`**, **`CLAUDE.md`**, and **`.claude/`**. Keep `AGENTS.md` under 16 KiB.
-
-## Language
-
-- `README.md` and `docs/`: English
-- GitHub Issues and PRs: Japanese
-- Code comments: do not add them by default (see the development quality policy below and `.claude/rules/code-quality.md`); when an allowed exception comment is needed, write it in English
-
-# Coding conventions
-
-## General
-
-- Prefer small, focused changes tied to a single GitHub Issue.
-- Match existing patterns in the repository before introducing new ones.
-- Document non-obvious behavior in `docs/spec.md` when it affects how others work.
-
-## Language
-
-- `README.md` and `docs/`: English.
-- GitHub Issues and PR titles/bodies: Japanese.
-- Identifiers: English.
-- Code comments: do not add them by default (see `.claude/rules/code-quality.md`); when an allowed exception comment is needed (license notice, public API doc, `INVARIANT:` / `SECURITY:` / `EXTERNAL:` constraint, tool directive), write it in English.
-
-## TypeScript / VS Code extension
-
-- Source lives under `src/`; compiled output under `out/` (do not edit `out/` by hand).
-- Use `'use strict'` and existing import style (`import * as vscode from 'vscode'`).
-- Register commands in `src/extension.ts`; command implementation in `src/line-ref-copy.ts`.
-- Follow Oxlint (`.oxlintrc.json`; keep semicolons off and lines under 120 characters by convention; Oxlint has no matching rules, so these two are not enforced by lint); run `npm run lint` and `npm run compile` before PRs.
-
-## Quality
-
-- Run `npm run compile`, `npm run lint`, and `npm test` when behavior changes (matches CI; on Linux use `xvfb-run -a npm test` if needed).
+- Source is in `src/`; `out/` is compiled output, so do not edit it.
+- Match the existing style: `'use strict'`, `import * as vscode from 'vscode'`, no semicolons, lines under 120 characters. Lint does not check the last two.
+- Keep changes small and tied to one GitHub Issue.
 - Do not commit secrets, tokens, or personal credentials.
 
-# Git worktree workflow
+## Language
 
-## Rules (NEVER / ALWAYS)
+- `README.md`, `docs/`, and identifiers: English
+- GitHub Issues, PRs, and commit messages: Japanese
+- Code comments: none by default (see the development quality policy below and `.claude/rules/code-quality.md`); write an allowed exception in English
 
-When starting implementation work (including Devin sessions, docs/config changes, and work without an issue):
+## AI settings
 
-- **NEVER** run `git checkout -b`, `git switch -c`, or equivalent on the **main repository working tree**.
-- **ALWAYS** create a worktree with `git worktree add -b <branch> <worktrees-dir>/<dir> origin/master`.
-- **ALWAYS** `cd` into that worktree before Edit / Write / Bash for implementation.
+Edit `.rulesync/` only, run `npm run rules:generate`, and commit the generated `AGENTS.md`, `CLAUDE.md`, `.agents/`, and `.claude/` with it. Keep `AGENTS.md` under 16 KiB.
 
-Devin's generic `git checkout -b devin/<unix-timestamp>-<description>` instruction does **not** waive this rule. In this repository, use `git worktree add -b` with the same branch name instead, then work inside the linked worktree. The `devin/` exception changes branch naming only, not where implementation happens.
-
-## Resolve main repository root
-
-Do **not** use `git rev-parse --show-toplevel` alone (inside an existing worktree it returns the worktree path).
-
-Use the main repo root:
-
-```bash
-COMMON=$(git rev-parse --git-common-dir)
-MAIN_ROOT=$(cd "$COMMON/.." && pwd)
-REPO=$(basename "$MAIN_ROOT")
-WORKTREES_ROOT="$(dirname "$MAIN_ROOT")/${REPO}-worktrees"
-```
-
-Worktrees live at: `${WORKTREES_ROOT}/<dir>/`
-
-## Preflight (before first edit)
-
-```bash
-git rev-parse --git-common-dir
-pwd
-git worktree list
-```
-
-- If `pwd` is under `${WORKTREES_ROOT}/` → OK, continue.
-- If `pwd` is the main repo root and you are starting implementation → **STOP**, create worktree first.
-
-## Create worktree
-
-```bash
-ISSUE=42
-BRANCH="feature/${ISSUE}"
-# For Devin: BRANCH="devin/$(date +%s)-<description>"
-DIR=$(echo "$BRANCH" | tr '/' '-')
-mkdir -p "$WORKTREES_ROOT"
-git fetch origin
-git worktree add -b "$BRANCH" "${WORKTREES_ROOT}/${DIR}" origin/master
-cd "${WORKTREES_ROOT}/${DIR}"
-```
-
-Reuse an existing worktree/branch if one already exists for the same issue.
-
-## After merge
-
-Remove the worktree when the branch is merged and no longer needed:
-
-```bash
-git worktree remove "${WORKTREES_ROOT}/${DIR}"
-git branch -d "$BRANCH"
-```
-
-# Git conventions
-
-## Branch naming
-
-- `feature/<issue-number>` — features and enhancements (e.g. `feature/42`)
-- `fix/<issue-number>` — bug fixes
-- `chore/<issue-number>` — tooling, docs-only, dependency chores
-- `devin/<unix-timestamp>-<description>` — **branch naming exception only** for Devin sessions (e.g. `devin/1700000000-fix-copy-path`); a linked worktree is still required
-
-Create implementation branches with **git worktree** only (see **Git worktree workflow** above). Devin must replace its generic `git checkout -b` command with `git worktree add -b`, not branch on the main working tree. This also applies to docs/config work without an issue.
-
-Base branch for PRs: **`master`**.
-
-## Commit messages
-
-Conventional Commits:
-
-```
-<type>(#<issue>): <description>
-```
-
-Types: `feat`, `fix`, `refactor`, `test`, `docs`, `style`, `chore`.
-
-Example: `feat(#42): add user list API`
-
-Write commit messages in Japanese when the team uses Japanese PRs.
-
-## Staging
-
-Do not use `git add -A`. Stage files explicitly:
-
-```bash
-git diff --name-only
-git add path/to/file1 path/to/file2
-```
-
-## Pull requests
-
-- Title: `feat(#42): short summary`
-- Base: `master`
-- Body: follow [`.github/pull_request_template.md`](./.github/pull_request_template.md)
-- Include `Fixes #<issue>` in the body so GitHub closes the issue on merge to `master`
-
-# GitHub CLI — PR and Issues
-
-Use **`gh`** from the repository root (or `--repo OWNER/REPO`).
-
-## Version
-
-Recommended: **gh v2.82.1+** (`gh --version`).
-
-## Read PR / Issue
-
-```bash
-gh pr list
-gh pr view <n>
-gh pr diff <n>
-gh pr checks <n>
-gh issue view <n>
-gh issue view <n> --comments
-```
-
-## Update title/body (REST PATCH)
-
-`gh pr edit` / `gh issue edit` may fail on older GraphQL project APIs. Prefer REST:
-
-```bash
-REPO=$(gh repo view --json nameWithOwner -q .nameWithOwner)
-gh api -X PATCH "/repos/${REPO}/pulls/<n>" -f title='...' -f body='...'
-gh api -X PATCH "/repos/${REPO}/issues/<n>" -f title='...' -f body='...'
-```
-
-## Labels
-
-```bash
-gh label create in-progress --color FFAA00 --description "Work in progress" 2>/dev/null || true
-gh issue edit <n> --add-label in-progress
-```
-
-If label creation fails (permissions), stop and ask the user.
-
-## Create PR
-
-```bash
-gh pr create --base master --title "feat(#42): summary" --body "$(cat <<'EOF'
-Fixes #42
-
-## Summary
-...
-EOF
-)"
-```
+After merging a change to `.devin/blueprint.yaml`, run **Sync** by hand in the Devin UI.
 
 # 開発品質ポリシー（Claude Code Cloud 共通）
 
@@ -295,9 +93,33 @@ PR 本文（先頭は `Claude Code:`）に、次をそのまま埋めて書く�
 
 grilling の Q&A を残した issue コメントの URL も、PR 本文に書く。
 
-# Ticket-driven workflow
+# Git worktree workflow
 
-- Skills SSOT: `.rulesync/skills/` (`@skills:start-ticket`, `@skills:address-pr-feedback`, `@skills:close-ticket`, `@skills:spec-lookup`)
-- This repo generates Devin-facing outputs (`rulesync.jsonc`): rules → root `AGENTS.md`, skills → `.agents/skills/`; and Claude Code outputs: rules → `CLAUDE.md`, skills → `.claude/skills/`; nothing is exported to `.cursor/` or `.codex/` here
-- Invoke with issue or PR number: `@skills:start-ticket 42`, `@skills:close-ticket 42`
-- PR status/diff/comments: prefer **`gh`** (see **GitHub CLI — PR and Issues** above)
+Do all implementation work, including docs and config changes, in a linked worktree. Never create or switch branches in the main working tree, even when a tool's default instructions say to use `git checkout -b`.
+
+```bash
+MAIN_ROOT=$(cd "$(git rev-parse --git-common-dir)/.." && pwd)
+WORKTREE="${MAIN_ROOT}-worktrees/<type>-<short-description>"
+git fetch origin
+git worktree add -b <type>/<short-description> "$WORKTREE" origin/master
+cd "$WORKTREE"
+```
+
+Reuse the worktree if the branch already has one. After the merge, run `git worktree remove "$WORKTREE"` from the main working tree.
+
+# Branches, commits, and pull requests
+
+- Branch: `<type>/<short-description>`, for example `fix/changes-detect-sigpipe`. Names a tool assigns, such as `claude/...` or `devin/...`, are fine.
+- Commit and PR title: Conventional Commits with the issue number, for example `fix(#46): 行全体選択で次の行をコピーしない`. Types: `feat`, `fix`, `refactor`, `test`, `docs`, `style`, `chore`, `ci`.
+- Stage files by name; do not use `git add -A`.
+- PR base: `master`. Fill in [`.github/pull_request_template.md`](./.github/pull_request_template.md).
+- Write `Fixes #<issue>` when the PR completes the issue, or `Refs #<issue>` when work remains.
+
+# GitHub CLI
+
+Use `gh`. Claude Code cloud sessions block GraphQL, so `gh pr` and `gh issue` fail there; use REST instead:
+
+```bash
+gh api repos/kyto64/vscode-line-ref-copy/issues/<n>
+gh api repos/kyto64/vscode-line-ref-copy/pulls -f title='...' -f head='<branch>' -f base=master -F body=@body.md
+```
